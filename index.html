@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>LootLink Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e33;--muted:#a9b5cf;--purple:#7655ff;--line:#293650}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#292052 0,transparent 55%),var(--bg);font-family:Inter,system-ui,Arial,sans-serif;color:#f8f9ff;display:grid;place-items:center;padding:22px}
+.wrap{width:min(100%,520px)}header{display:flex;align-items:center;gap:12px;margin-bottom:32px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#987cff,#6041ec);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 30px #7655ff55}h1{font-size:18px;margin:0}header small{display:block;color:#9eabc6;margin-top:3px}
+.card{background:linear-gradient(180deg,#172139,#111a2d);border:1px solid #2b3854;border-radius:24px;padding:26px;box-shadow:0 24px 80px #0006}
+.kicker{text-align:center;color:#b9aaff;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800}.hero{text-align:center;margin:10px 0 24px}.hero h2{font-size:clamp(28px,7vw,38px);margin:8px 0}.hero p{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:9px}.inputrow{display:flex;gap:8px}.inputrow input{min-width:0;flex:1;background:#0c1426;border:1px solid #34425f;border-radius:12px;padding:14px;color:#fff;font-size:14px;outline:none}.inputrow input:focus{border-color:#9b85ff;box-shadow:0 0 0 3px #7655ff2c}
+button{border:0;border-radius:12px;background:linear-gradient(135deg,#8b70ff,#6344ed);color:white;font-weight:800;padding:13px 17px;font-size:14px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{width:100%;margin-top:13px}.secondary{background:#26334e;border:1px solid #405071}.status{display:none;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#0d1729;font-size:13px;line-height:1.5}.status.show{display:block}.status.error{border-color:#9b4b60;color:#ffc3ce}.status.ok{border-color:#397e68;color:#b8f3d9}.status.info{color:#d7d0ff}
+.result{display:none;margin-top:15px}.result.show{display:block}.result label{margin-bottom:8px}.resultbox{display:flex;gap:8px;align-items:center}.resultbox input{flex:1;min-width:0;background:#0c1426;border:1px solid #34425f;color:#cbd5ed;border-radius:10px;padding:12px;font-size:12px}
+.features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.feature{background:#101a2d;border:1px solid #25324b;border-radius:13px;padding:13px;font-size:12px;color:#b8c4dc}.feature b{display:block;color:#fff;font-size:13px;margin:5px 0}
+.note{font-size:11px;color:#8290ad;text-align:center;line-height:1.55;margin:19px 0 0}footer{text-align:center;color:#63718e;font-size:11px;margin-top:18px}
+@media(max-width:430px){.card{padding:20px}.inputrow{flex-direction:column}.inputrow button{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header><div class="logo">↗</div><div><h1>LootLink Pro</h1><small>Link validation dashboard</small></div></header>
+<section class="card">
+<div class="kicker">Simple · Secure · Responsive</div>
+<div class="hero"><h2>Lootlinks Processor</h2><p>Paste a Lootlinks URL to validate its format. Reward retrieval requires an authorized Lootlabs integration.</p></div>
+<form id="form">
+<label for="lootUrl">Lootlinks URL</label>
+<div class="inputrow"><input id="lootUrl" type="url" placeholder="https://links.lootlabs.gg/..." autocomplete="url" required><button type="submit" id="validateBtn">Validate</button></div>
+<button class="primary" type="button" id="connectBtn">Check integration status</button>
+</form>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+<div id="result" class="result"><label>Validated URL</label><div class="resultbox"><input id="resultUrl" readonly><button type="button" class="secondary" id="copyBtn">Copy</button></div></div>
+<div class="features">
+<div class="feature">🛡️<b>URL safety checks</b>Checks the expected Lootlabs host.</div>
+<div class="feature">⚡<b>Fast validation</b>Runs locally in your browser.</div>
+</div>
+<p class="note">This page does not complete missions, skip waiting steps, or extract restricted reward links. It does not send your URL to a server.</p>
+</section>
+<footer>LOOTLINK PRO · Starter build</footer>
+</main>
+<script>
+const form=document.getElementById('form'), input=document.getElementById('lootUrl');
+const statusBox=document.getElementById('status'), result=document.getElementById('result'), resultUrl=document.getElementById('resultUrl');
+function show(message,kind='info'){statusBox.textContent=message;statusBox.className='status show '+kind;}
+function isLootlabsUrl(raw){
+ try{const u=new URL(raw);const host=u.hostname.toLowerCase();return u.protocol==='https:' && (host==='lootlinks.com'||host.endsWith('.lootlinks.com')||host==='lootlabs.gg'||host.endsWith('.lootlabs.gg'));}
+ catch{return false;}
+}
+form.addEventListener('submit',e=>{
+ e.preventDefault();result.classList.remove('show');const raw=input.value.trim();
+ if(!isLootlabsUrl(raw)){show('Invalid link. Enter a valid HTTPS Lootlinks / Lootlabs URL.','error');return;}
+ const u=new URL(raw);
+ show('URL format verified. No reward link has been retrieved. Connect an authorized Lootlabs API or approved integration to enable supported reward lookup.','ok');
+ resultUrl.value=u.href;result.classList.add('show');
+});
+document.getElementById('connectBtn').addEventListener('click',()=>show('Integration not configured. Add your authorized Lootlabs API endpoint and credentials on a secure backend before enabling reward lookup. Never put API secrets in this browser page.','info'));
+document.getElementById('copyBtn').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText(resultUrl.value);show('Validated URL copied.','ok');}
+ catch{resultUrl.select();show('Select and copy the URL manually.','info');}
+});
+</script>
+</body>
+</html>
